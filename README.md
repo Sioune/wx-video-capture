@@ -6,6 +6,8 @@
 
 ![取片界面](docs/screenshot.png)
 
+[**下载最新打包版（GitHub Releases）**](https://github.com/Sioune/wx-video-capture/releases/latest) · [在线看仓库](https://github.com/Sioune/wx-video-capture)
+
 > 它录的是客户端里正在播放的内容，**不是视频号下载器**：不调用微信私有接口、不抓取原生媒体地址、不绕过访问控制。录屏里会保留微信视频号界面。
 
 ## 功能
