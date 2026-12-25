@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+
+# Private captures, raw recordings, transcripts, logs and trash index
+captures/
+runtime/
+work/
+
+# Local screenshots from real captures
+docs/screenshots/
+
+# Test output
+*.log

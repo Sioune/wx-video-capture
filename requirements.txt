@@ -1,0 +1,5 @@
+Flask>=3.0
+Pillow>=10
+numpy>=1.26
+faster-whisper>=1.2
+send2trash>=1.8

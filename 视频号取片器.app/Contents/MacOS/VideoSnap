@@ -1,0 +1,10 @@
+#!/bin/bash
+set -u
+MACOS_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$MACOS_DIR/../../.." && pwd)"
+PORT="${WXV_PORT:-18762}"
+if "$ROOT/start-server.sh"; then
+  open "http://127.0.0.1:${PORT}/"
+else
+  osascript -e 'display alert "取片器没有启动" message "请查看 wx-video-capture/runtime/server.log，或从终端运行 start-server.sh。" as critical' >/dev/null 2>&1 || true
+fi

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f1e9">
+  <title>取片 · 微信视频号 → 大模型可读</title>
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="page-noise" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="取片 · 首页">
+      <span class="brand-mark"><i></i></span>
+      <span class="brand-copy">取片<small>CHANNELS → LLM</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="#workspace">取新片</a>
+      <a href="#library">片库</a>
+      <a href="#trash">回收站</a>
+      <span class="local-tag"><i></i> 只保存在本机</span>
+    </nav>
+  </header>
+
+  <main id="homeView">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span>WECHAT CHANNELS TO LLM</div>
+        <h1 id="heroTitle">把喜欢的视频号，<br><em>变成可读的文件。</em></h1>
+        <p class="lede">在手机或电脑版微信里正常播放一遍。我们录下画面与系统声音，再整理成 MP4、关键帧和中文转写——让大模型看得懂，也能继续分析。</p>
+        <div class="hero-notes">
+          <span><i class="dot"></i>官方客户端播放</span>
+          <span>系统内录，不靠麦克风</span>
+          <span>文件不上传云端</span>
+        </div>
+      </div>
+      <div class="hero-flow" aria-label="使用步骤">
+        <div class="flow-line"></div>
+        <div class="flow-step">
+          <span class="flow-no">01</span>
+          <div><h3>点「开始录屏」</h3><p>手机 USB 已连接，或选电脑版微信窗口。</p></div>
+        </div>
+        <div class="flow-step">
+          <span class="flow-no">02</span>
+          <div><h3>完整播一遍视频</h3><p>就在微信里播放。视频号没有公开的稳定直链，所以从客户端取画面。</p></div>
+        </div>
+        <div class="flow-step">
+          <span class="flow-no">03</span>
+          <div><h3>回来点「停止」</h3><p>自动去头尾，生成可以交给大模型的交付包。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="console-grid" id="workspace" aria-labelledby="capturePanelTitle">
+      <div class="console-card">
+        <div class="console-head">
+          <div>
+            <div class="eyebrow small">NEW CAPTURE</div>
+            <h2 id="capturePanelTitle">取一条新视频</h2>
+          </div>
+          <div class="tool-state" id="toolState">
+            <span class="status-dot"></span><span id="toolStateText">正在检查设备</span>
+          </div>
+        </div>
+
+        <div class="source-tabs" role="tablist" aria-label="视频来源">
+          <button class="source-tab active" id="tabAndroid" type="button" role="tab" aria-selected="true" aria-controls="androidPane" data-source="android">
+            <span class="tab-icon tab-phone"></span>
+            <span><b>Android 手机</b><small id="tabAndroidMeta">检测连接中</small></span>
+            <i class="tab-state"></i>
+          </button>
+          <button class="source-tab" id="tabDesktop" type="button" role="tab" aria-selected="false" aria-controls="desktopPane" data-source="desktop">
+            <span class="tab-icon tab-desktop"></span>
+            <span><b>电脑版微信</b><small id="tabDesktopMeta">可录单个窗口</small></span>
+            <i class="tab-state"></i>
+          </button>
+        </div>
+
+        <div class="source-pane" id="androidPane" role="tabpanel" aria-labelledby="tabAndroid">
+          <div class="source-summary">
+            <div class="source-symbol phone-symbol" aria-hidden="true"><span></span></div>
+            <div class="source-summary-copy">
+              <b id="phoneDeviceName">正在检查 Android 手机</b>
+              <span id="phoneDeviceMeta">请保持 USB 连接和手机解锁</span>
+            </div>
+            <span class="device-pill" id="phonePill">检测中</span>
+          </div>
+          <p class="pane-hint">录屏会把手机当前显示的内容录下来，包括微信界面。开始后请在手机上进入微信 → 发现 → 视频号，找到目标视频并完整播放一遍。</p>
+          <button class="btn ghost inline-btn" id="openPhoneBtn" type="button">先在手机上打开微信 <span aria-hidden="true">↗</span></button>
+        </div>
+
+        <div class="source-pane" id="desktopPane" role="tabpanel" aria-labelledby="tabDesktop" hidden>
+          <div class="window-list-head">
+            <div class="source-summary-copy">
+              <b>选择电脑版微信窗口</b>
+              <span id="desktopMeta">正在查找微信窗口</span>
+            </div>
+            <button class="text-btn subtle" id="refreshWindows" type="button">刷新</button>
+          </div>
+          <div class="window-list" id="windowList" aria-live="polite"></div>
+          <p class="pane-hint">只录所选的那个窗口，不会录桌面其他内容。若你的视频在单独的小窗口里，请选「图片和视频」或「视频号」窗口。</p>
+        </div>
+
+        <div class="recording-banner" id="recordingBanner" hidden>
+          <div class="recording-copy">
+            <span class="recording-dot"></span>
+            <div><b id="recordingHeadline">正在录屏</b><span id="recordingHint">请在微信里完整播放目标视频，结束后回来点「停止」。</span></div>
+          </div>
+          <div class="recording-timer" id="recordingTimer">00:00</div>
+        </div>
+
+        <div class="capture-form">
+          <label class="field">
+            <span>给这条视频起个名字 <small>可选</small></span>
+            <input id="titleInput" type="text" maxlength="120" autocomplete="off" placeholder="例如：AI 与内容创作 · 某某讲得最好的一条">
+          </label>
+          <div class="form-options">
+            <label class="check-label">
+              <input id="autoTranscribe" type="checkbox" checked>
+              <span class="custom-check" aria-hidden="true"></span>
+              <span>完成后自动本地转写<small>Whisper · 中文 · 不联网</small></span>
+            </label>
+            <label class="check-label auto-end-label" title="识别微信右下角的剩余时长；读出并连续递减后，到片尾自动收尾">
+              <input id="autoEnd" type="checkbox" checked>
+              <span class="custom-check" aria-hidden="true"></span>
+              <span>检测到片尾自动停<small>识别剩余时长 · 找不到就等手动停止</small></span>
+            </label>
+            <label class="limit-label">
+              忘停保护，最多录
+              <select id="maxSeconds" aria-label="最长录制时长">
+                <option value="90">90 秒</option>
+                <option value="180">3 分钟</option>
+                <option value="300">5 分钟</option>
+                <option value="600">10 分钟</option>
+                <option value="1800" selected>30 分钟</option>
+                <option value="3600">1 小时</option>
+                <option value="7200">2 小时</option>
+              </select>
+            </label>
+          </div>
+          <div class="capture-actions">
+            <button class="btn primary" id="startBtn" type="button">
+              <span class="btn-rec-dot"></span> 开始录屏
+            </button>
+            <button class="btn stop-btn" id="stopBtn" type="button" hidden>
+              <span class="stop-square"></span> 停止并生成交付包
+            </button>
+            <button class="btn secondary" id="openPhoneBtnMain" type="button">打开手机微信</button>
+          </div>
+          <div class="console-message" id="consoleMessage" role="status"></div>
+        </div>
+      </div>
+
+      <aside class="guide-card" aria-labelledby="guideTitle">
+        <div class="guide-top">
+          <div class="eyebrow small">WHAT YOU GET</div>
+          <h2 id="guideTitle">一条片子，<br>五种读法。</h2>
+          <p>不是只丢给你一个很大的录屏文件。每个交付包都整理好入口，让大模型先看结构，再读口播，需要时再看原片。</p>
+        </div>
+        <div class="package-preview">
+          <div class="package-row">
+            <span class="file-badge mp4">MP4</span>
+            <div><b>裁好的完整视频</b><small>画面 + 系统声音，H.264 / AAC</small></div>
+          </div>
+          <div class="package-row">
+            <span class="file-badge jpg">JPG</span>
+            <div><b>关键帧总览</b><small>按时间抽帧，一眼看懂结构</small></div>
+          </div>
+          <div class="package-row">
+            <span class="file-badge md">MD</span>
+            <div><b>本地中文转写</b><small>带时间码，可校正专有名词</small></div>
+          </div>
+          <div class="package-row">
+            <span class="file-badge pm">→</span>
+            <div><b>建议提示词 + 交接说明</b><small>直接复制给大模型继续分析</small></div>
+          </div>
+        </div>
+        <div class="guide-foot">
+          <span class="shield-mark">i</span>
+          <p>只录制你有权保存的内容，遵守平台规则。所有原始视频和处理结果都留在本机，取片器不会上传。</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="library" id="library" aria-labelledby="libraryTitle">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow small">YOUR LIBRARY</div>
+          <h2 id="libraryTitle">已经取到的片子</h2>
+        </div>
+        <div class="library-tools">
+          <span class="library-note">删除会移到系统废纸篓，可在 <a href="#trash">回收站</a> 恢复</span>
+          <button class="text-btn" id="refreshCaptures" type="button">刷新片库</button>
+        </div>
+      </div>
+      <div class="empty-library" id="libraryEmpty" hidden>
+        <span class="empty-play" aria-hidden="true"></span>
+        <div><b>还没有收录。第一条片子，从上面的「开始录屏」开始。</b><p>录完会自动出现在这里，并带上转写、关键帧和大模型提示词。</p></div>
+      </div>
+      <div class="library-grid" id="libraryGrid"></div>
+    </section>
+
+    <footer class="site-footer">
+      <span>取片 · 微信视频号采集小工具</span>
+      <span>录屏采集 · 非下载器 · 本地处理</span>
+    </footer>
+  </main>
+
+  <main id="detailView" hidden>
+    <div class="detail-top">
+      <a class="back-link" href="#library">← 返回片库</a>
+      <div class="detail-top-tools">
+        <span class="detail-source-chip" id="detailSourceChip"></span>
+        <button class="text-btn danger" id="detailDeleteBtn" type="button" hidden>删除这条</button>
+      </div>
+    </div>
+
+    <div class="detail-loading" id="detailLoading">
+      <span class="spinner"></span>
+      <p>正在打开交付包…</p>
+    </div>
+
+    <div class="detail-processing" id="detailProcessing" hidden>
+      <div class="processing-orbit"><span></span><i></i></div>
+      <div>
+        <div class="eyebrow small">MAKING IT READABLE</div>
+        <h1 id="processingTitle">正在整理这条视频…</h1>
+        <p id="processingMessage">裁切、转码、抽帧和转写都在本机完成。</p>
+        <div class="process-steps" id="processSteps">
+          <span data-stage="transcoding">裁切转码</span>
+          <span data-stage="packaging">关键帧</span>
+          <span data-stage="transcribing">本地转写</span>
+          <span data-stage="done">交付包</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-error" id="detailError" hidden>
+      <h2>这条收录暂时打不开</h2>
+      <p id="detailErrorText"></p>
+      <a class="btn secondary" href="#library">回到片库</a>
+    </div>
+
+    <div id="detailContent" hidden>
+      <div class="detail-title-row">
+        <div>
+          <div class="eyebrow small" id="detailDate"></div>
+          <h1 id="detailTitle"></h1>
+          <p class="detail-subline" id="detailSubline"></p>
+        </div>
+        <a class="btn primary" id="detailDownloadZip" href="#" download>下载完整交接包 <span class="zip-tag">ZIP</span></a>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-main-col">
+          <div class="video-card">
+            <video id="detailVideo" controls playsinline preload="metadata"></video>
+            <div class="video-caption">
+              <span class="video-label">最终成片</span>
+              <span id="videoCaptionMeta"></span>
+            </div>
+          </div>
+
+          <div class="detail-card transcript-card">
+            <div class="card-heading">
+              <div>
+                <div class="eyebrow small">TRANSCRIPT</div>
+                <h2>本地转写</h2>
+              </div>
+              <span class="mini-badge" id="transcriptBadge">已就绪</span>
+            </div>
+            <div class="transcript-body" id="transcriptBody"></div>
+          </div>
+        </div>
+
+        <aside class="detail-side-col">
+          <div class="handoff-card">
+            <div class="eyebrow small">LLM HANDOFF</div>
+            <h2>给大模型的交接包</h2>
+            <p class="handoff-intro">按顺序喂给大模型：先看关键帧总览，再读转写；需要核对细节时，再看对应时间的原视频。</p>
+            <div class="download-grid">
+              <a class="download-item primary-download" id="detailDownloadZip2" href="#" download>
+                <span class="download-icon">↓</span>
+                <span><b>完整交接包</b><small>ZIP · 可直接上传</small></span>
+              </a>
+              <a class="download-item" id="detailDownloadVideo" href="#" download>
+                <span class="download-icon">▷</span>
+                <span><b>视频 MP4</b><small id="downloadVideoMeta"></small></span>
+              </a>
+              <a class="download-item" id="detailDownloadSheet" href="#" target="_blank">
+                <span class="download-icon">▦</span>
+                <span><b>关键帧总览</b><small>JPG</small></span>
+              </a>
+              <a class="download-item" id="detailDownloadTranscript" href="#" download>
+                <span class="download-icon">✎</span>
+                <span><b>中文转写</b><small>MD</small></span>
+              </a>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-head"><span>建议给大模型的一句话</span><button class="text-btn light" id="copyPrompt" type="button">复制</button></div>
+              <p id="promptText"></p>
+            </div>
+          </div>
+
+          <div class="detail-card trim-card">
+            <div class="card-heading compact">
+              <h3>裁切范围</h3>
+              <span class="small-note" id="trimRangeText"></span>
+            </div>
+            <p class="small-note" id="trimHelp"></p>
+            <div class="trim-inputs">
+              <label>开始（秒）<input id="trimStart" type="number" step="0.01" min="0"></label>
+              <span class="trim-arrow">→</span>
+              <label>结束（秒）<input id="trimEnd" type="number" step="0.01" min="0"></label>
+            </div>
+            <button class="btn secondary" id="recutBtn" type="button">按此时间重新生成</button>
+            <label class="check-label small-check">
+              <input id="recutTranscribe" type="checkbox" checked>
+              <span class="custom-check"></span>
+              <span>同时重新转写</span>
+            </label>
+            <div class="small-note" id="trimMessage"></div>
+          </div>
+
+          <div class="detail-card meta-card">
+            <div class="eyebrow small">CAPTURE NOTES</div>
+            <h3>采集信息</h3>
+            <dl id="metaList"></dl>
+          </div>
+        </aside>
+      </div>
+
+      <div class="detail-visuals">
+        <div class="detail-card sheet-card">
+          <div class="card-heading compact">
+            <div><div class="eyebrow small">FRAME MAP</div><h2>关键帧总览</h2></div>
+            <a class="text-btn" id="detailSheetLink" href="#" target="_blank">打开原图 ↗</a>
+          </div>
+          <a id="sheetAnchor" href="#" target="_blank"><img id="detailSheet" alt="这条视频的关键帧总览"></a>
+        </div>
+        <div class="detail-card frames-card">
+          <div class="card-heading compact"><div><div class="eyebrow small">TIMELINE FRAMES</div><h2>逐帧查看</h2></div><span class="small-note">点击看原图</span></div>
+          <div class="frame-grid" id="frameGrid"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main id="trashView" hidden>
+    <div class="detail-top">
+      <a class="back-link" href="#library">← 返回片库</a>
+      <span class="detail-source-chip">macOS 系统废纸篓</span>
+    </div>
+    <section class="trash-head" aria-labelledby="trashTitle">
+      <div class="eyebrow small">RECYCLE BIN</div>
+      <h1 id="trashTitle">回收站</h1>
+      <p class="trash-intro">这里只显示被取片器删除的收录。它们已经从片库移出，存放在 macOS 系统废纸篓里；可以随时恢复到片库，或在这里永久删除。</p>
+      <div class="trash-policy" id="trashPolicy">正在读取 macOS 废纸篓设置…</div>
+    </section>
+    <div class="trash-toolbar" id="trashToolbar">
+      <div class="trash-summary" id="trashSummary"></div>
+      <button class="btn secondary small-btn" id="emptyTrashBtn" type="button">清空取片回收站</button>
+    </div>
+    <div class="empty-library" id="trashEmpty" hidden>
+      <span class="empty-play" aria-hidden="true"></span>
+      <div><b>取片回收站里现在是空的。</b><p>在片库点「删除」的条目会先出现在这里，可以恢复或永久删除。</p></div>
+    </div>
+    <div class="trash-list" id="trashList" aria-live="polite"></div>
+    <div class="trash-footnote">这里不会列出或删掉系统废纸篓里的其他文件。</div>
+  </main>
+
+  <dialog class="delete-dialog" id="deleteDialog" aria-labelledby="deleteDialogTitle">
+    <div class="delete-dialog-inner">
+      <div class="delete-dialog-icon" aria-hidden="true">!</div>
+      <div class="eyebrow small">REMOVE CAPTURE</div>
+      <h2 id="deleteDialogTitle">删除这条收录？</h2>
+      <p class="delete-dialog-name" id="deleteDialogName"></p>
+      <p class="delete-dialog-copy">这条收录的成片、原片、关键帧和转写会一起移到系统废纸篓，需要时可以从废纸篓恢复。</p>
+      <div class="delete-dialog-actions">
+        <button class="btn secondary" id="deleteCancelBtn" type="button">取消</button>
+        <button class="btn danger-solid" id="deleteConfirmBtn" type="button">移到废纸篓</button>
+      </div>
+      <div class="delete-dialog-error" id="deleteDialogError" role="alert"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
